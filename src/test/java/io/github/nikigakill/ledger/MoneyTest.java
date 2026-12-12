@@ -50,4 +50,12 @@ public class MoneyTest {
         Money expected = new Money(new BigDecimal("20.99"), Currency.USD);
         assertEquals(expected, first.add(second));
     }
+
+    @Test
+    void rejectsAddingMoneyInDifferentCurrencies() {
+        Money first = new Money(new BigDecimal("10.45"), Currency.USD);
+        Money second = new Money(new BigDecimal("10"), Currency.JPY);
+
+        assertThrows(CurrencyMismatchException.class, () -> first.add(second));
+    }
 }

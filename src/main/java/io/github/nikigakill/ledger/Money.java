@@ -20,8 +20,12 @@ public record Money(BigDecimal amount, Currency currency) {
 
     public Money add(Money other) {
 
+        if (this.currency != other.currency) {
+            throw new CurrencyMismatchException(this.currency, other.currency);
+        }
+
         BigDecimal newAmount = this.amount.add(other.amount);
 
-        return new Money(newAmount, other.currency);
+        return new Money(newAmount, this.currency);
     }
 }
