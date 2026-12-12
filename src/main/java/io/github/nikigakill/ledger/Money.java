@@ -17,4 +17,11 @@ public record Money(BigDecimal amount, Currency currency) {
                     " decimal places, but was: " + amount, e);
         }
     }
+
+    public Money add(Money other) {
+
+        BigDecimal newAmount = this.amount.add(other.amount);
+
+        return new Money(newAmount, other.currency);
+    }
 }

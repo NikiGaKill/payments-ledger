@@ -41,4 +41,13 @@ public class MoneyTest {
         NullPointerException npe = assertThrows(NullPointerException.class, () -> new Money(new BigDecimal("10.00"), null));
         assertEquals("currency must not be null", npe.getMessage());
     }
+
+    @Test
+    void addsMoneyInSameCurrency() {
+        Money first = new Money(new BigDecimal("10.45"), Currency.USD);
+        Money second = new Money(new BigDecimal("10.54"), Currency.USD);
+
+        Money expected = new Money(new BigDecimal("20.99"), Currency.USD);
+        assertEquals(expected, first.add(second));
+    }
 }
