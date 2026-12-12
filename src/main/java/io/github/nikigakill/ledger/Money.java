@@ -20,17 +20,23 @@ public record Money(BigDecimal amount, Currency currency) {
 
     public Money add(Money other) {
 
-        if (this.currency != other.currency) {
-            throw new CurrencyMismatchException(this.currency, other.currency);
-        }
+        requireSameCurrency(other);
 
         BigDecimal newAmount = this.amount.add(other.amount);
-
         return new Money(newAmount, this.currency);
     }
 
     public Money subtract(Money other) {
+
+        requireSameCurrency(other);
+
         BigDecimal newAmount = this.amount.subtract(other.amount);
         return new Money(newAmount, this.currency);
+    }
+
+    private void requireSameCurrency(Money other) {
+        if (this.currency != other.currency) {
+            throw new CurrencyMismatchException(this.currency, other.currency);
+        }
     }
 }

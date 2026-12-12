@@ -67,4 +67,12 @@ public class MoneyTest {
         Money expected = new Money(new BigDecimal("-10"), Currency.USD);
         assertEquals(expected, first.subtract(second));
     }
+
+    @Test
+    void rejectsSubtractingMoneyInDifferentCurrencies() {
+        Money first = new Money(new BigDecimal("5"), Currency.USD);
+        Money second = new Money(new BigDecimal("15"), Currency.JPY);
+
+        assertThrows(CurrencyMismatchException.class, () -> first.subtract(second));
+    }
 }
