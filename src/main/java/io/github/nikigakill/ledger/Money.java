@@ -28,4 +28,9 @@ public record Money(BigDecimal amount, Currency currency) {
 
         return new Money(newAmount, this.currency);
     }
+
+    public Money subtract(Money other) {
+        BigDecimal newAmount = this.amount.subtract(other.amount);
+        return new Money(newAmount, this.currency);
+    }
 }
