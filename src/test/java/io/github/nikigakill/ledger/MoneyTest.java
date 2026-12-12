@@ -1,5 +1,6 @@
 package io.github.nikigakill.ledger;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,5 +28,17 @@ public class MoneyTest {
     })
     void rejectsAmountWithMoreDecimalPlacesThanCurrencyAllows(Currency currency, String amount) {
         assertThrows(IllegalArgumentException.class, () -> new Money(new BigDecimal(amount), currency));
+    }
+
+    @Test
+    void rejectsNullAmount() {
+        NullPointerException npe = assertThrows(NullPointerException.class, () -> new Money(null, Currency.USD));
+        assertEquals("amount must not be null", npe.getMessage());
+    }
+
+    @Test
+    void rejectsNullCurrency() {
+        NullPointerException npe = assertThrows(NullPointerException.class, () -> new Money(new BigDecimal("10.00"), null));
+        assertEquals("currency must not be null", npe.getMessage());
     }
 }
