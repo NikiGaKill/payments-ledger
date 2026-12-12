@@ -1,7 +1,8 @@
 # payments-ledger
 
 A small payments backend: accounts, money transfers between them, and a double-entry ledger.
-Built with plain Java 21 (no Spring), focusing on money correctness: no overdrafts under concurrent load, idempotent transfers and reliable event publishing.
+Built with plain Java 21 (no Spring), focusing on money correctness: no overdrafts under concurrent load,
+idempotent transfers and reliable event publishing.
 
 > Work in progress.
 
