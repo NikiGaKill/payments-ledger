@@ -1,18 +1,31 @@
 package io.github.nikigakill.ledger;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class MoneyTest {
 
-    @Test
-    void treatsSameAmountWithDifferentScaleAsEqual() {
-        Money first = new Money(new BigDecimal("10.0"), Currency.USD);
-        Money second = new Money(new BigDecimal("10.00"), Currency.USD);
+    @ParameterizedTest
+    @ValueSource(strings = {"10", "10.0", "10.000"})
+    void treatsSameAmountWithDifferentScaleAsEqual(String amount) {
+        Money expected = new Money(new BigDecimal("10.00"), Currency.USD);
+        Money actual = new Money(new BigDecimal(amount), Currency.USD);
 
-        assertEquals(first, second);
+        assertEquals(expected, actual);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "USD, 10.005",
+            "JPY, 10.5"
+    })
+    void rejectsAmountWithMoreDecimalPlacesThanCurrencyAllows(Currency currency, String amount) {
+        assertThrows(IllegalArgumentException.class, () -> new Money(new BigDecimal(amount), currency));
     }
 }

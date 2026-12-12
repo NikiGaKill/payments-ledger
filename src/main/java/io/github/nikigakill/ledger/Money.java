@@ -6,6 +6,11 @@ import java.math.RoundingMode;
 public record Money(BigDecimal amount, Currency currency) {
 
     public Money {
-        amount = amount.setScale(2, RoundingMode.UNNECESSARY);
+        try {
+            amount = amount.setScale(currency.scale(), RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException(currency.name() + " amount must have at most " + currency.scale() +
+                    " decimal places, but was: " + amount, e);
+        }
     }
 }
