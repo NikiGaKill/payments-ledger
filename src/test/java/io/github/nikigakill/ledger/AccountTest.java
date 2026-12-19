@@ -2,10 +2,13 @@ package io.github.nikigakill.ledger;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AccountTest {
 
@@ -33,16 +36,32 @@ public class AccountTest {
         assertEquals(expected, account.getBalance());
     }
 
-    @Test
-    void decreasesBalanceOnWithdrawal() {
-        Money deposit = usd("100.00");
-        Money withdrawal = usd("30.00");
-        Money expected = usd("70.00");
+    @ParameterizedTest
+    @CsvSource({
+            "100.00, 30.00, 70.00",
+            "100.00, 100.00, 0.00"
+    })
+    void decreasesBalanceOnWithdrawal(String depositAmount, String withdrawalAmount,
+                                      String expectedAmount) {
+        Money deposit = usd(depositAmount);
+        Money withdrawal = usd(withdrawalAmount);
+        Money expected = usd(expectedAmount);
 
         account.deposit(deposit);
         account.withdraw(withdrawal);
 
         assertEquals(expected, account.getBalance());
+    }
+
+    @Test
+    void rejectsWithdrawalExceedingBalance() {
+        Money deposit = usd("30.00");
+        Money withdrawal = usd("50.00");
+
+        account.deposit(deposit);
+
+        assertThrows(InsufficientFundsException.class, () -> account.withdraw(withdrawal));
+        assertEquals(deposit, account.getBalance());
     }
 
     private static Money usd(String amount) {

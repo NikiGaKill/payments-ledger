@@ -30,6 +30,9 @@ public class Account {
     }
 
     public void withdraw(Money money) {
+        if (this.balance.amount().compareTo(money.amount()) < 0) {
+            throw new InsufficientFundsException(this.balance, money);
+        }
         this.balance = balance.subtract(money);
     }
 }
