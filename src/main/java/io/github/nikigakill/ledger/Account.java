@@ -24,4 +24,8 @@ public class Account {
     public String getId() {
         return id;
     }
+
+    public void deposit(Money money) {
+        this.balance = balance.add(money);
+    }
 }
