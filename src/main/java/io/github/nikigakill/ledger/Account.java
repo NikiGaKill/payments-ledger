@@ -32,7 +32,7 @@ public class Account {
 
     public void withdraw(Money money) {
         requirePositiveAmount(money);
-        if (this.balance.amount().compareTo(money.amount()) < 0) {
+        if (this.balance.isLessThan(money)) {
             throw new InsufficientFundsException(this.balance, money);
         }
         this.balance = balance.subtract(money);

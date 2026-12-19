@@ -81,7 +81,29 @@ public class AccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.withdraw(withdrawal));
     }
 
+    @Test
+    void rejectsDepositInDifferentCurrency() {
+        Money deposit = jpy("30");
+
+        assertThrows(CurrencyMismatchException.class, () -> account.deposit(deposit));
+    }
+
+    @Test
+    void rejectsWithdrawalInDifferentCurrency() {
+        Money deposit = usd("30.00");
+        Money withdrawal = jpy("50");
+
+        account.deposit(deposit);
+
+        assertThrows(CurrencyMismatchException.class, () -> account.withdraw(withdrawal));
+        assertEquals(deposit, account.getBalance());
+    }
+
     private static Money usd(String amount) {
         return new Money(new BigDecimal(amount), Currency.USD);
+    }
+
+    private static Money jpy(String amount) {
+        return new Money(new BigDecimal(amount), Currency.JPY);
     }
 }
