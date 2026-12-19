@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AccountTest {
@@ -97,6 +98,29 @@ public class AccountTest {
 
         assertThrows(CurrencyMismatchException.class, () -> account.withdraw(withdrawal));
         assertEquals(deposit, account.getBalance());
+    }
+
+    @Test
+    void treatsAccountsWithSameIdAsEqual() {
+        Account sameAccount = new Account("ACC-1", Currency.USD);
+        account.deposit(usd("100.00"));
+
+        assertEquals(sameAccount, account);
+        assertEquals(account.hashCode(), sameAccount.hashCode());
+    }
+
+    @Test
+    void treatsAccountsWithDifferentIdAsNotEqual() {
+        Account otherAccount = new Account("ACC-2", Currency.USD);
+
+        assertNotEquals(otherAccount, account);
+    }
+
+    @Test
+    @SuppressWarnings({"MisorderedAssertEqualsArguments", "AssertBetweenInconvertibleTypes"})
+    void isNotEqualToNullOrOtherType() {
+        assertNotEquals(account, null);
+        assertNotEquals(account, "ACC-1");
     }
 
     private static Money usd(String amount) {

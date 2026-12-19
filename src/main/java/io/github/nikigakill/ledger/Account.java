@@ -1,6 +1,7 @@
 package io.github.nikigakill.ledger;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public class Account {
     private final String id;
@@ -43,5 +44,26 @@ public class Account {
             throw new IllegalArgumentException("Amount must be positive, but was: %s %s"
                     .formatted(money.amount(), money.currency().name()));
         }
+    }
+
+    @Override
+    public boolean equals(Object object) {
+
+        if (this == object) {
+            return true;
+        }
+
+        if (object == null || getClass() != object.getClass()) {
+            return false;
+        }
+
+        Account other = (Account) object;
+
+        return Objects.equals(this.id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }
