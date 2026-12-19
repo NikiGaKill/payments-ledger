@@ -1,5 +1,6 @@
 package io.github.nikigakill.ledger;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -8,23 +9,43 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class AccountTest {
 
+    private Account account;
+
+    @BeforeEach
+    void init() {
+        account = new Account("ACC-1", Currency.USD);
+    }
+
     @Test
     void startsWithZeroBalance() {
-        Account account = new Account("ACC-1", Currency.USD);
-
-        assertEquals(new Money(BigDecimal.ZERO, Currency.USD), account.getBalance());
+        assertEquals(usd("0"), account.getBalance());
     }
 
     @Test
     void increasesBalanceOnDeposit() {
-        Account account = new Account("ACC-1", Currency.USD);
-        Money firstDeposit = new Money(new BigDecimal("100.00"), Currency.USD);
-        Money secondDeposit = new Money(new BigDecimal("50.00"), Currency.USD);
-        Money expected = new Money(new BigDecimal("150.00"), Currency.USD);
+        Money firstDeposit = usd("100.00");
+        Money secondDeposit = usd("50.00");
+        Money expected = usd("150.00");
 
         account.deposit(firstDeposit);
         account.deposit(secondDeposit);
 
         assertEquals(expected, account.getBalance());
+    }
+
+    @Test
+    void decreasesBalanceOnWithdrawal() {
+        Money deposit = usd("100.00");
+        Money withdrawal = usd("30.00");
+        Money expected = usd("70.00");
+
+        account.deposit(deposit);
+        account.withdraw(withdrawal);
+
+        assertEquals(expected, account.getBalance());
+    }
+
+    private static Money usd(String amount) {
+        return new Money(new BigDecimal(amount), Currency.USD);
     }
 }

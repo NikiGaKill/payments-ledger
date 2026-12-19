@@ -28,4 +28,8 @@ public class Account {
     public void deposit(Money money) {
         this.balance = balance.add(money);
     }
+
+    public void withdraw(Money money) {
+        this.balance = balance.subtract(money);
+    }
 }
