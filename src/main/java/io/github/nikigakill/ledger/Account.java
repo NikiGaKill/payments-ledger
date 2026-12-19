@@ -26,13 +26,22 @@ public class Account {
     }
 
     public void deposit(Money money) {
+        requirePositiveAmount(money);
         this.balance = balance.add(money);
     }
 
     public void withdraw(Money money) {
+        requirePositiveAmount(money);
         if (this.balance.amount().compareTo(money.amount()) < 0) {
             throw new InsufficientFundsException(this.balance, money);
         }
         this.balance = balance.subtract(money);
+    }
+
+    private void requirePositiveAmount(Money money) {
+        if (money.amount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive, but was: %s %s"
+                    .formatted(money.amount(), money.currency().name()));
+        }
     }
 }

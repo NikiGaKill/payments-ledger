@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
@@ -62,6 +63,22 @@ public class AccountTest {
 
         assertThrows(InsufficientFundsException.class, () -> account.withdraw(withdrawal));
         assertEquals(deposit, account.getBalance());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-30.00"})
+    void rejectsNonPositiveDeposit(String amount) {
+        Money deposit = usd(amount);
+
+        assertThrows(IllegalArgumentException.class, () -> account.deposit(deposit));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-30.00"})
+    void rejectsNonPositiveWithdrawal(String amount) {
+        Money withdrawal = usd(amount);
+
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(withdrawal));
     }
 
     private static Money usd(String amount) {
