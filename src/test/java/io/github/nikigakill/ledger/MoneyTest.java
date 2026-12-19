@@ -75,4 +75,25 @@ public class MoneyTest {
 
         assertThrows(CurrencyMismatchException.class, () -> first.subtract(second));
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "30.00, 50.00, true",
+            "70.00, 40.00, false",
+            "50.00, 50.00, false"
+    })
+    void comparesMoneyInSameCurrency(String firstAmount, String secondAmount, boolean expected) {
+        Money first = new Money(new BigDecimal(firstAmount), Currency.USD);
+        Money second = new Money(new BigDecimal(secondAmount), Currency.USD);
+
+        assertEquals(expected, first.isLessThan(second));
+    }
+
+    @Test
+    void rejectsComparingMoneyInDifferentCurrencies() {
+        Money first = new Money(new BigDecimal("5"), Currency.USD);
+        Money second = new Money(new BigDecimal("15"), Currency.JPY);
+
+        assertThrows(CurrencyMismatchException.class, () -> first.isLessThan(second));
+    }
 }

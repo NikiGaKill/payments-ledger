@@ -34,6 +34,11 @@ public record Money(BigDecimal amount, Currency currency) {
         return new Money(newAmount, this.currency);
     }
 
+    public boolean isLessThan(Money other) {
+        requireSameCurrency(other);
+        return this.amount.compareTo(other.amount) < 0;
+    }
+
     private void requireSameCurrency(Money other) {
         if (this.currency != other.currency) {
             throw new CurrencyMismatchException(this.currency, other.currency);
