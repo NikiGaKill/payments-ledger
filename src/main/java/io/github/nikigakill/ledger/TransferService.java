@@ -8,6 +8,10 @@ public class TransferService {
                     .formatted(from.getId()));
         }
 
+        if (from.getCurrency() != to.getCurrency()) {
+            throw new CurrencyMismatchException(from.getCurrency(), to.getCurrency());
+        }
+
         from.withdraw(amount);
         to.deposit(amount);
     }

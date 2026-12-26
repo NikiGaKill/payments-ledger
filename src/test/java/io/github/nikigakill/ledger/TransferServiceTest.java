@@ -61,7 +61,25 @@ public class TransferServiceTest {
         assertEquals(expectedSenderBalance, sender.getBalance());
     }
 
+    @Test
+    void rejectsTransferToAccountInDifferentCurrency() {
+        Money transferAmount = usd("70.00");
+        Money expectedSenderBalance = usd("200.00");
+        Account jpyReceiver = new Account("ACC-3", Currency.JPY);
+        Money expectedJpyReceiverBalance = jpy("0");
+
+        assertThrows(CurrencyMismatchException.class,
+                () -> transferService.transfer(sender, jpyReceiver, transferAmount));
+
+        assertEquals(expectedSenderBalance, sender.getBalance());
+        assertEquals(expectedJpyReceiverBalance, jpyReceiver.getBalance());
+    }
+
     private static Money usd(String amount) {
         return new Money(new BigDecimal(amount), Currency.USD);
+    }
+
+    private static Money jpy(String amount) {
+        return new Money(new BigDecimal(amount), Currency.JPY);
     }
 }
