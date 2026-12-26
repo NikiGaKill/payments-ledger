@@ -33,3 +33,17 @@ Each currency has its own number of decimal places (minor units): USD has 2, JPY
 
 **Amounts can be negative.**
 Amounts can be negative: ledger entries need signed values (-100 for the sender, +100 for the receiver), and so do intermediate calculations like `balance - amount`. Business rules such as "a transfer amount is positive" or "a balance never goes below zero" belong to the domain (`Transfer`, `Account`), not to `Money`. An alternative is an always-positive amount plus a DEBIT/CREDIT direction. It is closer to accounting language, but adds code without benefit at this scale.
+
+### Account
+
+**Entity, not a record.**
+An account is defined by its id, not by its data: two accounts with the same balance are still different accounts, and an account stays the same while its balance changes. So `Account` is a regular class with a final id and currency and a mutable balance, and `equals`/`hashCode` use the id only.
+
+**Validate first, then change the state.**
+`deposit` and `withdraw` check everything before touching the balance. A rejected operation never leaves the account half-changed: the balance stays exactly as it was.
+
+**Two kinds of errors.**
+An invalid request (a zero or negative amount) throws `IllegalArgumentException`: it is wrong whatever the account's state. A valid request that the current state does not allow throws a domain exception: `InsufficientFundsException` when the balance is too low, `CurrencyMismatchException` when the currency is different.
+
+**Money compares itself.**
+`withdraw` uses `balance.isLessThan(amount)` instead of comparing raw `BigDecimal` values. `Money` checks the currency first, so 50 JPY against a USD balance fails with a currency error, not with a misleading "insufficient funds".
