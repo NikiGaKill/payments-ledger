@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TransferServiceTest {
     private Account sender;
@@ -33,6 +34,19 @@ public class TransferServiceTest {
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(transferAmount, receiver.getBalance());
+    }
+
+    @Test
+    void rejectsTransferExceedingBalance() {
+        Money transferAmount = usd("210.00");
+        Money expectedSenderBalance = usd("200.00");
+        Money expectedReceiverBalance = usd("0.00");
+
+        assertThrows(InsufficientFundsException.class,
+                () -> transferService.transfer(sender, receiver, transferAmount));
+
+        assertEquals(expectedSenderBalance, sender.getBalance());
+        assertEquals(expectedReceiverBalance, receiver.getBalance());
     }
 
     private static Money usd(String amount) {
