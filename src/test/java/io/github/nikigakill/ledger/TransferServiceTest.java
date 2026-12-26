@@ -49,6 +49,18 @@ public class TransferServiceTest {
         assertEquals(expectedReceiverBalance, receiver.getBalance());
     }
 
+    @Test
+    void rejectsTransferToTheSameAccount() {
+        Money transferAmount = usd("70.00");
+        Money expectedSenderBalance = usd("200.00");
+        Account senderDuplicate = new Account("ACC-1", Currency.USD);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> transferService.transfer(sender, senderDuplicate, transferAmount));
+
+        assertEquals(expectedSenderBalance, sender.getBalance());
+    }
+
     private static Money usd(String amount) {
         return new Money(new BigDecimal(amount), Currency.USD);
     }
