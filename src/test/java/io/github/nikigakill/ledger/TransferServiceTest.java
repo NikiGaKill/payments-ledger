@@ -12,6 +12,7 @@ public class TransferServiceTest {
     private Account sender;
     private Account receiver;
     private TransferService transferService;
+    private AccountRepository accountRepository;
 
     @BeforeEach
     void init() {
@@ -22,7 +23,10 @@ public class TransferServiceTest {
 
         sender.deposit(initialBalance);
 
-        transferService = new TransferService();
+        accountRepository = new AccountRepository();
+        accountRepository.save(sender);
+        accountRepository.save(receiver);
+        transferService = new TransferService(accountRepository);
     }
 
     @Test
@@ -86,6 +90,17 @@ public class TransferServiceTest {
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(expectedReceiverBalance, receiver.getBalance());
+    }
+
+    @Test
+    void transferByIdChangesBothBalances() {
+        Money transferAmount = usd("70.00");
+        Money expectedSenderBalance = usd("130.00");
+
+        transferService.transfer(sender.getId(), receiver.getId(), transferAmount);
+
+        assertEquals(expectedSenderBalance, sender.getBalance());
+        assertEquals(transferAmount, receiver.getBalance());
     }
 
     private static Money usd(String amount) {
