@@ -8,7 +8,16 @@ public class TransferService {
         this.accountRepository = accountRepository;
     }
 
-    public void transfer(Account from, Account to, Money amount) {
+    public void transfer(String fromId, String toId, Money amount) {
+        Account fromAccount = accountRepository.findById(fromId)
+                .orElseThrow(() -> new AccountNotFoundException(fromId));
+        Account toAccount = accountRepository.findById(toId)
+                .orElseThrow(() -> new AccountNotFoundException(toId));
+
+        executeTransfer(fromAccount, toAccount, amount);
+    }
+
+    private void executeTransfer(Account from, Account to, Money amount) {
         if (from.equals(to)) {
             throw new IllegalArgumentException("Cannot transfer to the same account: %s"
                     .formatted(from.getId()));
@@ -20,14 +29,5 @@ public class TransferService {
 
         from.withdraw(amount);
         to.deposit(amount);
-    }
-
-    public void transfer(String fromId, String toId, Money amount) {
-        Account fromAccount = accountRepository.findById(fromId)
-                .orElseThrow(() -> new AccountNotFoundException(fromId));
-        Account toAccount = accountRepository.findById(toId)
-                .orElseThrow(() -> new AccountNotFoundException(toId));
-
-        transfer(fromAccount, toAccount, amount);
     }
 }

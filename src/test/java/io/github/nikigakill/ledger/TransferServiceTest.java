@@ -34,7 +34,7 @@ public class TransferServiceTest {
         Money transferAmount = usd("70.00");
         Money expectedSenderBalance = usd("130.00");
 
-        transferService.transfer(sender, receiver, transferAmount);
+        transferService.transfer(sender.getId(), receiver.getId(), transferAmount);
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(transferAmount, receiver.getBalance());
@@ -47,7 +47,7 @@ public class TransferServiceTest {
         Money expectedReceiverBalance = usd("0.00");
 
         assertThrows(InsufficientFundsException.class,
-                () -> transferService.transfer(sender, receiver, transferAmount));
+                () -> transferService.transfer(sender.getId(), receiver.getId(), transferAmount));
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(expectedReceiverBalance, receiver.getBalance());
@@ -57,10 +57,9 @@ public class TransferServiceTest {
     void rejectsTransferToTheSameAccount() {
         Money transferAmount = usd("70.00");
         Money expectedSenderBalance = usd("200.00");
-        Account senderDuplicate = new Account("ACC-1", Currency.USD);
 
         assertThrows(IllegalArgumentException.class,
-                () -> transferService.transfer(sender, senderDuplicate, transferAmount));
+                () -> transferService.transfer(sender.getId(), sender.getId(), transferAmount));
 
         assertEquals(expectedSenderBalance, sender.getBalance());
     }
@@ -70,10 +69,11 @@ public class TransferServiceTest {
         Money transferAmount = usd("70.00");
         Money expectedSenderBalance = usd("200.00");
         Account jpyReceiver = new Account("ACC-3", Currency.JPY);
+        accountRepository.save(jpyReceiver);
         Money expectedJpyReceiverBalance = jpy("0");
 
         assertThrows(CurrencyMismatchException.class,
-                () -> transferService.transfer(sender, jpyReceiver, transferAmount));
+                () -> transferService.transfer(sender.getId(), jpyReceiver.getId(), transferAmount));
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(expectedJpyReceiverBalance, jpyReceiver.getBalance());
@@ -86,21 +86,10 @@ public class TransferServiceTest {
         Money expectedReceiverBalance = usd("0.00");
 
         assertThrows(CurrencyMismatchException.class,
-                () -> transferService.transfer(sender, receiver, transferAmountInJpy));
+                () -> transferService.transfer(sender.getId(), receiver.getId(), transferAmountInJpy));
 
         assertEquals(expectedSenderBalance, sender.getBalance());
         assertEquals(expectedReceiverBalance, receiver.getBalance());
-    }
-
-    @Test
-    void transferByIdChangesBothBalances() {
-        Money transferAmount = usd("70.00");
-        Money expectedSenderBalance = usd("130.00");
-
-        transferService.transfer(sender.getId(), receiver.getId(), transferAmount);
-
-        assertEquals(expectedSenderBalance, sender.getBalance());
-        assertEquals(transferAmount, receiver.getBalance());
     }
 
     @Test
@@ -122,7 +111,7 @@ public class TransferServiceTest {
         Money expectedSenderBalance = usd("200.00");
 
         AccountNotFoundException exception = assertThrows(AccountNotFoundException.class,
-                () -> transferService.transfer(sender.getId(),"UNKNOWN", transferAmount));
+                () -> transferService.transfer(sender.getId(), "UNKNOWN", transferAmount));
 
         assertEquals("Account not found with id: UNKNOWN", exception.getMessage());
 
