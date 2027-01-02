@@ -103,6 +103,32 @@ public class TransferServiceTest {
         assertEquals(transferAmount, receiver.getBalance());
     }
 
+    @Test
+    void rejectsTransferFromUnknownAccount() {
+        Money transferAmount = usd("70.00");
+        Money expectedReceiverBalance = usd("0.00");
+
+        AccountNotFoundException exception = assertThrows(AccountNotFoundException.class,
+                () -> transferService.transfer("UNKNOWN", receiver.getId(), transferAmount));
+
+        assertEquals("Account not found with id: UNKNOWN", exception.getMessage());
+
+        assertEquals(expectedReceiverBalance, receiver.getBalance());
+    }
+
+    @Test
+    void rejectsTransferToUnknownAccount() {
+        Money transferAmount = usd("70.00");
+        Money expectedSenderBalance = usd("200.00");
+
+        AccountNotFoundException exception = assertThrows(AccountNotFoundException.class,
+                () -> transferService.transfer(sender.getId(),"UNKNOWN", transferAmount));
+
+        assertEquals("Account not found with id: UNKNOWN", exception.getMessage());
+
+        assertEquals(expectedSenderBalance, sender.getBalance());
+    }
+
     private static Money usd(String amount) {
         return new Money(new BigDecimal(amount), Currency.USD);
     }
